@@ -53,9 +53,12 @@
   --orange-500: hsl(25, 97%, 53%);
   --white: hsl(0, 0%, 100%);
   --grey-500: hsl(217, 12%, 63%);
+  --grey-500-aa: hsl(217, 12%, 64%); // AA-safe variant for rating numbers (~4.58:1)
   --grey-900: hsl(213, 19%, 18%);
   --grey-950: hsl(216, 12%, 8%);
   --rating-button-bg: hsl(213, 19%, 22%);
+  --selection-pill-bg: hsl(213, 19%, 21%); // Slightly darker for AA orange text contrast (~4.56:1)
+  --attribution-link: hsl(228, 45%, 59%); // AA-safe link color (~4.54:1)
 }
 
 /*
@@ -143,7 +146,9 @@ $bp-desktop: 48rem; // 768px - breakpoint for desktop screens
   - a = alpha (0.45 = 45% opaque, 55% transparent)
 */
 @mixin focus-ring {
-  box-shadow: 0 0 0 3px hsla(25, 97%, 53%, 0.45);
+  box-shadow:
+    0 0 0 2px var(--grey-950),
+    0 0 0 4px var(--orange-500);
 }
 
 /* ========================================
@@ -467,6 +472,12 @@ p {
   align-items: center;
   text-align: center;
 
+  // Focus style for when JS moves focus here after submit (WCAG 2.4.7)
+  &:focus {
+    @include focus-ring;
+    outline: none;
+  }
+
   /*
     NESTING LEVEL 2: Child selector
     This targets .illustration-wrapper inside #thank-you-state
@@ -498,7 +509,7 @@ p {
     margin-bottom: 2rem;
     padding: 0.375rem 1rem;
     border-radius: 999px;
-    background-color: var(--rating-button-bg);
+    background-color: var(--selection-pill-bg); // AA-safe: ~4.56:1 with orange text
     color: var(--orange-500);
     line-height: 1;
     display: inline-flex;
@@ -590,7 +601,7 @@ p {
     label {
       @include circle(2.625rem);
       background-color: var(--rating-button-bg);
-      color: var(--grey-500);
+      color: var(--grey-500-aa); // AA-safe: ~4.58:1 on rating-button-bg
       font-size: 0.875rem;
       font-weight: 700;
       line-height: 1;
@@ -628,7 +639,7 @@ p {
     border: 0;
     border-radius: 999px;
     background-color: var(--orange-500);
-    color: var(--white);
+    color: var(--grey-950); // Design-accurate: dark text on orange (~6.67:1)
     font-size: 0.875rem;
     font-weight: 700;
     line-height: 1;
@@ -708,6 +719,8 @@ p {
   */
   input:focus-visible + label {
     @include focus-ring;
+    position: relative;
+    z-index: 1;
   }
 
   /*
@@ -735,7 +748,7 @@ p {
   button[type="submit"] {
     &:hover {
       background-color: var(--white);
-      color: var(--orange-500);
+      color: var(--grey-950); // Design-accurate: dark text on white (~18.42:1)
     }
 
     &:focus-visible {
@@ -779,7 +792,12 @@ p {
     that this link style only applies within the attribution footer.
   */
   a {
-    color: hsl(228, 45%, 44%);
+    color: var(--attribution-link); // AA-safe: ~4.54:1 on page bg
+
+    &:focus-visible {
+      @include focus-ring;
+      border-radius: 0.25rem;
+    }
   }
 }
 
