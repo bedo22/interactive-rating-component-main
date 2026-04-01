@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<!-- 
+  lang="en" tells screen readers this page is in English. 
+  This helps assistive technologies pronounce text correctly.
+  For multilingual sites, you can change this or specify it on individual elements.
+-->
+<html lang="en">
+<head>
+  <!-- UTF-8 supports all characters and emojis - always use this -->
+  <meta charset="UTF-8">
+  
+  <!-- Makes the page responsive on mobile devices by matching the screen width -->
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  
+  <!-- 
+    The title is read by screen readers when the page loads and appears in browser tabs.
+    It should describe the page content, not just say "Home" or "Page".
+    WCAG 2.4.2 requires pages to have descriptive, unique titles.
+  -->
+  <title>Frontend Mentor | Interactive Rating Component</title>
+
+  <!-- Favicon: small icon shown in the browser tab -->
+  <link rel="icon" type="image/png" sizes="32x32" href="./images/favicon-32x32.png">
+
+  <!-- 
+    Loading the Overpass font from Google Fonts.
+    preconnect tells the browser to connect to Google's servers early for faster loading.
+  -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;700&display=swap"
+    rel="stylesheet"
+  >
+
+  <!-- Compiled from styles.scss -->
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <!-- 
+    <main> defines the primary content of the page.
+    There should only be ONE <main> per page.
+    
+    Why it matters for accessibility:
+    - Screen readers can jump directly to <main> to skip navigation
+    - It helps assistive technology users understand the page structure
+    - On single-component pages like this, <main> alone is enough (no need for skip links)
+    
+    WCAG 2.4.1: Bypass Blocks - allows users to skip to main content
+  -->
+  <main>
+    <!-- 
+      This section contains the rating form that users see first.
+      
+      aria-labelledby="rating-title" connects this section to the h1 heading below.
+      Screen readers will announce: "Region, How did we do?"
+      This gives context about what this section is for.
+    -->
+    <section id="rating-state" aria-labelledby="rating-title">
+      
+      <!-- 
+        DECORATIVE IMAGE TECHNIQUE
+        The star icon is purely decorative - it doesn't add new information.
+        
+        aria-hidden="true" removes it from the accessibility tree entirely.
+        alt="" (empty) ensures screen readers skip it.
+        
+        Why? If you didn't do this, screen readers might announce:
+        "Image, star.svg" which is useless noise.
+        
+        WCAG 1.1.1: Non-text Content - decorative images should be hidden from assistive tech
+      -->
+      <div class="icon-wrapper" aria-hidden="true">
+        <img src="./images/icon-star.svg" alt="" width="17" height="16">
+      </div>
+
+      <!-- 
+        Heading hierarchy matters!
+        h1 is the main page title. There should be only ONE h1 per page.
+        Screen readers use headings to navigate - like a table of contents.
+        The id="rating-title" is referenced by aria-labelledby on the section above.
+      -->
+      <h1 id="rating-title">How did we do?</h1>
+
+      <!-- 
+        This paragraph has an id so it can be referenced by aria-describedby.
+        This creates a relationship that screen readers can announce.
+      -->
+      <p id="rating-description">
+        Please let us know how we did with your support request. All feedback is appreciated
+        to help us improve our offering!
+      </p>
+
+      <!-- 
+        WHY USE A REAL <form> ELEMENT?
+        
+        Native HTML forms come with built-in accessibility:
+        - Keyboard navigation works automatically (Tab to move, Enter/Space to select)
+        - Screen readers announce form controls with their labels
+        - Browser validation provides error messages without extra code
+        - No JavaScript needed for basic functionality
+        
+        This is ALWAYS better than building custom clickable divs.
+        
+        WCAG 2.1.1: Keyboard - native controls work with keyboard out of the box
+        WCAG 4.1.2: Name, Role, Value - native inputs have all three built-in
+      -->
+      <form id="rating-form" action="" method="post">
+        
+        <!-- 
+          FIELDSET + LEGEND: Grouping related form controls
+          
+          <fieldset> groups the radio buttons together as one unit.
+          <legend> provides a label for the group (like a label for an input).
+          
+          aria-describedby points to multiple IDs (space-separated) that describe this fieldset.
+          When a screen reader focuses on the fieldset, it reads ALL connected descriptions.
+          
+          The legend is visually hidden but still announced to screen readers.
+          This avoids visual duplication while providing semantic structure.
+          
+          WCAG 1.3.1: Info and Relationships - the group relationship is programmatically available
+        -->
+        <fieldset aria-describedby="rating-description rating-instructions rating-error">
+          
+          <!-- 
+            EXTRA INSTRUCTIONS FOR SCREEN READERS
+            This text is hidden visually but read by screen readers.
+            
+            It tells assistive tech users what they need to do BEFORE they start interacting.
+            Sighted users can see the options, but screen reader users benefit from this preview.
+            
+            WCAG 3.3.2: Labels or Instructions - instructions should be available before interaction
+          -->
+          <p id="rating-instructions" class="visually-hidden">
+            Select one rating option from 1 to 5. A rating is required before submitting.
+          </p>
+
+          <!-- 
+            ERROR MESSAGE WITH role="alert"
+            
+            role="alert" makes this an "live region" - screen readers announce it immediately
+            when it appears, even if focus is elsewhere.
+            
+            The hidden attribute keeps it invisible until there's an error.
+            JavaScript will remove "hidden" when validation fails.
+            
+            Why not just show it always? Because announcing "no error" is confusing!
+            
+            WCAG 3.3.1: Error Identification - errors must be clearly identified and announced
+          -->
+          <p id="rating-error" role="alert" hidden>
+            Please select a rating before submitting.
+          </p>
+
+          <!-- 
+            WHY USE <ol> (ORDERED LIST) FOR RATING OPTIONS?
+            
+            The numbers 1-5 have a meaningful sequence (lowest to highest rating).
+            An ordered list preserves this relationship programmatically.
+            
+            Screen readers announce: "List of 5 items" giving context about how many options exist.
+            
+            Alternative: <ul> (unordered list) if order doesn't matter
+            Avoid: <div> elements - they have no semantic meaning
+            
+            WCAG 1.3.1: Info and Relationships - meaningful order must be programmatically determinable
+          -->
+          <ol class="rating-options">
+            <!-- 
+              RADIO BUTTON PATTERN - Accessible custom-styled radios
+              
+              The actual <input type="radio"> is visually hidden but remains accessible.
+              The <label> is what users see and click - it's styled as the rating circle.
+              
+              Why this pattern?
+              - The native input handles all keyboard interaction automatically
+              - The label is clickable and associated via for="rating-X" matching id="rating-X"
+              - Screen readers announce the label text when focusing the input
+              
+              Each radio has:
+              - name="rating" - groups them so only one can be selected at a time
+              - id="rating-X" - unique ID that the label references
+              - value="X" - the value submitted with the form
+              - required on first input - makes the whole group required
+            -->
+            <li>
+              <input
+                class="visually-hidden"
+                type="radio"
+                name="rating"
+                id="rating-1"
+                value="1"
+                required
+              >
+              <label for="rating-1">
+                <!-- 
+                  aria-hidden="true" on the visible number means screen readers won't 
+                  announce it (they'll announce the visually-hidden text instead).
+                  
+                  This prevents double-announcing: without this, screen readers might say
+                  "1, Rate 1 out of 5" which is redundant.
+                -->
+                <span aria-hidden="true">1</span>
+                <span class="visually-hidden">Rate 1 out of 5</span>
+              </label>
+            </li>
+            <li>
+              <input
+                class="visually-hidden"
+                type="radio"
+                name="rating"
+                id="rating-2"
+                value="2"
+              >
+              <label for="rating-2">
+                <span aria-hidden="true">2</span>
+                <span class="visually-hidden">Rate 2 out of 5</span>
+              </label>
+            </li>
+            <li>
+              <input
+                class="visually-hidden"
+                type="radio"
+                name="rating"
+                id="rating-3"
+                value="3"
+              >
+              <label for="rating-3">
+                <span aria-hidden="true">3</span>
+                <span class="visually-hidden">Rate 3 out of 5</span>
+              </label>
+            </li>
+            <li>
+              <input
+                class="visually-hidden"
+                type="radio"
+                name="rating"
+                id="rating-4"
+                value="4"
+              >
+              <label for="rating-4">
+                <span aria-hidden="true">4</span>
+                <span class="visually-hidden">Rate 4 out of 5</span>
+              </label>
+            </li>
+            <li>
+              <input
+                class="visually-hidden"
+                type="radio"
+                name="rating"
+                id="rating-5"
+                value="5"
+              >
+              <label for="rating-5">
+                <span aria-hidden="true">5</span>
+                <span class="visually-hidden">Rate 5 out of 5</span>
+              </label>
+            </li>
+          </ol>
+
+          <!-- 
+            SUBMIT BUTTON
+            type="submit" tells the browser this button submits the form.
+            
+            Accessibility benefits:
+            - Activated by pressing Enter when focus is on any form field
+            - Screen readers announce it as a submit button
+            - No JavaScript needed for basic form submission
+          -->
+          <button type="submit">Submit</button>
+        </fieldset>
+      </form>
+    </section>
+
+    <!-- 
+      THANK-YOU STATE - Hidden initially, shown after form submission
+      
+      This section is hidden with the "hidden" attribute (not CSS display: none).
+      
+      Why "hidden" attribute?
+      - It removes the element from the accessibility tree
+      - Screen readers completely ignore it
+      - JavaScript can toggle it easily
+      
+      Key accessibility attributes:
+      
+      1. aria-live="polite"
+         - Tells screen readers to announce changes when they occur
+         - "polite" means wait until the user is idle (vs "assertive" which interrupts)
+         - When JavaScript removes "hidden", screen readers will announce the new content
+         
+      2. role="status"
+         - Defines this as a status message region
+         - Works with aria-live to announce dynamic content changes
+         
+      3. tabindex="-1"
+         - Makes this element programmatically focusable with JavaScript
+         - -1 means users can't tab to it, but JS can move focus there
+         - After submission, JS moves focus here so screen reader users hear the thank you
+         
+      4. aria-labelledby="thank-you-title"
+         - Connects to the h2 heading for proper section labeling
+         
+      WCAG 4.1.2: Name, Role, Value - dynamic content changes must be announced
+    -->
+    <section
+      id="thank-you-state"
+      aria-labelledby="thank-you-title"
+      aria-live="polite"
+      role="status"
+      tabindex="-1"
+      hidden
+    >
+      <!-- 
+        DECORATIVE ILLUSTRATION
+        Same technique as the star icon - decorative images should be hidden.
+        
+        width and height attributes prevent layout shift while loading.
+        This helps ALL users, especially those with cognitive disabilities.
+      -->
+      <div class="illustration-wrapper" aria-hidden="true">
+        <img
+          src="./images/illustration-thank-you.svg"
+          alt=""
+          width="162"
+          height="108"
+        >
+      </div>
+
+      <!-- 
+        DYNAMIC CONTENT - Updated by JavaScript
+        
+        The <span> with id="selected-rating" starts empty.
+        After the user submits, JavaScript inserts their chosen rating here.
+        
+        Example: "You selected 4 out of 5"
+        
+        Because this is inside an aria-live region, screen readers will announce
+        the complete message when it appears.
+      -->
+      <p class="selection-pill">
+        You selected <span id="selected-rating"></span> out of 5
+      </p>
+
+      <!-- 
+        h2 is used here (not h1) because it's a subsection of the page.
+        Heading hierarchy should never skip levels: h1 → h2 → h3, etc.
+      -->
+      <h2 id="thank-you-title">Thank you!</h2>
+
+      <p>
+        We appreciate you taking the time to give a rating. If you ever need more support,
+        don't hesitate to get in touch!
+      </p>
+    </section>
+  </main>
+
+  <!-- 
+    ATTRIBUTION FOOTER
+    <footer> marks this as footer content for the page.
+    
+    The links have descriptive text:
+    - "Frontend Mentor" clearly indicates where the challenge is from
+    - Screen readers can navigate by links, so descriptive link text matters
+    
+    WCAG 2.4.4: Link Purpose - link text should describe the destination
+  -->
+  <script src="./script.js"></script>
+
+  <footer class="attribution">
+    Challenge by
+    <a href="https://www.frontendmentor.io?ref=challenge">Frontend Mentor</a>.
+    Coded by
+    <a href="#">Your Name Here</a>.
+  </footer>
+</body>
+</html>
