@@ -37,8 +37,8 @@ The component features two states:
 
 ### Links
 
-- Solution URL: [Add your GitHub repo URL here]
-- Live Site URL: [Add your live demo URL here]
+- Solution URL:(https://github.com/bedo22/interactive-rating-component-main)
+- Live Site URL:(https://bedo22.github.io/interactive-rating-component-main/)
 
 ## My process
 
@@ -199,7 +199,7 @@ Areas I want to focus on in future projects:
 ## Author
 
 - Website - [Add your website here]
-- Frontend Mentor - [@yourusername](https://www.frontendmentor.io/profile/yourusername)
+- Frontend Mentor - (https://www.frontendmentor.io/profile/bedo22)
 
 ## Acknowledgments
 
